@@ -10,10 +10,12 @@ user prompt and injects a working-style directive near-field.
 
 ## Current state
 
-Read the state file for this session and the plugin config:
+Read the state file for this session and the plugin config. Both live in the
+plugin data directory ZCode gives the hooks as `ZCODE_PLUGIN_DATA`:
 
-- Config: `~/.zcode/plugin-data/dsh-router/config.json`
-- Session state: `~/.zcode/plugin-data/dsh-router/sessions/<session_id>.json`
+- Directory: `~/.zcode/cli/plugins/data/dsh-router@local-dsh-router/`
+- Config: `config.json` in that directory
+- Session state: `sessions/<session_id>.json` in that directory
 
 Read both with the Read tool (the session id is in your environment as the
 current session). If a file is missing, the defaults apply: router enabled,
@@ -39,8 +41,9 @@ only by asking for it.
 
 ## Changing the mode
 
-Write `~/.zcode/plugin-data/dsh-router/config.json`. Only the keys you set are
-used; the rest keep their defaults.
+Write `config.json` in the plugin data directory
+(`~/.zcode/cli/plugins/data/dsh-router@local-dsh-router/`). Only the keys you set
+are used; the rest keep their defaults.
 
 ```json
 { "mode": "react", "verbosity": "full", "enabled": true }
@@ -57,10 +60,14 @@ used; the rest keep their defaults.
 **The change takes effect on the next user message** — hooks are read per
 event, so no restart is needed. The band already locked for a running session
 stays locked unless you also reset the session state file; delete
-`~/.zcode/plugin-data/dsh-router/sessions/<session_id>.json` to force a fresh
+`sessions/<session_id>.json` in the plugin data directory to force a fresh
 classification on the next message.
 
 Tell the user what you changed and that it applies from the next message.
+
+**The injected block is not visible in the chat UI.** It is delivered to the
+model as additional context on that request, so "I don't see it" is expected.
+Point the user at this state file, or at `/router-status`, to see the routing.
 
 ## What this plugin does NOT do
 

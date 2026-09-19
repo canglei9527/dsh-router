@@ -27,4 +27,6 @@
 - Installed copies live at `~/.zcode/cli/plugins/marketplaces/local-dsh-router/`
   and `~/.zcode/cli/plugins/cache/local-dsh-router/dsh-router/<version>/`. Re-run
   `node scripts/install.mjs` after a source change, then open a new session.
-- Runtime state is outside the repo, at `~/.zcode/plugin-data/dsh-router/`.
+- Runtime state is outside the repo, at
+  `~/.zcode/cli/plugins/data/dsh-router@local-dsh-router/` (the client passes this
+  as `ZCODE_PLUGIN_DATA` when it runs a hook).

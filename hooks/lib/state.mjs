@@ -17,11 +17,22 @@ import { homedir } from 'node:os'
 
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000 // 30 days
 
+/**
+ * Resolve the plugin data directory.
+ *
+ * The client sets ZCODE_PLUGIN_DATA when it runs a hook, and that is the only
+ * path that matters in normal operation — it points at
+ * `~/.zcode/cli/plugins/data/<plugin>@<marketplace>/`, one directory per
+ * installed plugin. The fallback below matches that location so a manual
+ * invocation (no env) reads and writes the SAME state the client uses; it
+ * deliberately does not use `~/.zcode/plugin-data/`, which is a different
+ * convention and would silently split the config in two.
+ */
 export function dataDir(env = process.env) {
   const configured = env.ZCODE_PLUGIN_DATA ?? env.CLAUDE_PLUGIN_DATA
   return configured && configured.length
     ? resolve(configured)
-    : join(homedir(), '.zcode', 'plugin-data', 'dsh-router')
+    : join(homedir(), '.zcode', 'cli', 'plugins', 'data', 'dsh-router@local-dsh-router')
 }
 
 function sessionsDir(env) {

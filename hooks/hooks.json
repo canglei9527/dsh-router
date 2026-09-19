@@ -12,7 +12,7 @@
               "${ZCODE_PLUGIN_ROOT}/hooks/session-start.mjs"
             ],
             "timeoutMs": 10000,
-            "statusMessage": "dsh-router: preparing routed session context…"
+            "statusMessage": "dsh-router: 已启用任务感知路由（注入对模型可见，界面不显示）"
           }
         ]
       }
@@ -26,7 +26,8 @@
             "args": [
               "${ZCODE_PLUGIN_ROOT}/hooks/user-prompt-submit.mjs"
             ],
-            "timeoutMs": 10000
+            "timeoutMs": 10000,
+            "statusMessage": "dsh-router: 正在按任务类型路由…"
           }
         ]
       }

@@ -141,4 +141,4 @@ editJson('config.json', (d) => {
 })
 
 console.log('\nDone. Open a NEW session for the hooks to take effect.')
-console.log(`Config (optional): ~/.zcode/plugin-data/${PLUGIN}/config.json`)
+console.log(`Config (optional): ${join(CLI, 'plugins', 'data', `${PLUGIN}@${MP_ID}`, 'config.json')}`)

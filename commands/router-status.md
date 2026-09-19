@@ -4,11 +4,11 @@ description: Show the dsh-router routing state for this session (band, stage, ta
 
 Report the current `dsh-router` routing state for this session.
 
-Read these two files with the Read tool:
+Read these two files with the Read tool (the directory is
+`~/.zcode/cli/plugins/data/dsh-router@local-dsh-router/`):
 
-1. `~/.zcode/plugin-data/dsh-router/config.json` — the plugin settings
-2. `~/.zcode/plugin-data/dsh-router/sessions/<current_session_id>.json` — this
-   session's routing state
+1. `config.json` — the plugin settings
+2. `sessions/<current_session_id>.json` — this session's routing state
 
 If either is missing, say which and report the defaults (enabled, mode
 `auto`, stage 0, no band locked yet). Never claim a state you did not read.
@@ -29,6 +29,10 @@ Then explain the bands briefly and, if the user wants a change, edit
 band of a session that has already locked requires deleting
 `sessions/<session_id>.json`; mention that only if they ask for it, since it
 resets the stage too.
+
+Note for the user's benefit: the injected routing block is **not visible in the
+chat UI** — it is delivered to the model as additional context for that
+request. This file is the way to see what was routed.
 
 Be explicit that this plugin conditions the working style near-field and does
 **not** gate tools — upstream gates the tool catalog per stage, ZCode exposes

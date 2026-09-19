@@ -14,9 +14,9 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, rmSync, writeFileSync, readFileSync, existsSync, readdirSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { tmpdir } from 'node:os'
+import { tmpdir, homedir } from 'node:os'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const ROOT = join(here, '..')
@@ -276,6 +276,53 @@ test('the default config is on when no config file exists', () => {
       { hook_event_name: 'UserPromptSubmit', session_id: 'S', prompt: '写一个游戏' }, { dataDir: dir })
     assert.notEqual(context, '', 'router must be enabled by default')
   })
+})
+
+// ── data directory resolution ──
+
+test('ZCODE_PLUGIN_DATA wins when the client sets it', async () => {
+  const { dataDir } = await import('../hooks/lib/state.mjs')
+  assert.equal(dataDir({ ZCODE_PLUGIN_DATA: '/tmp/from-zcode' }), resolve('/tmp/from-zcode'))
+  assert.equal(dataDir({ CLAUDE_PLUGIN_DATA: '/tmp/from-claude' }), resolve('/tmp/from-claude'))
+  assert.equal(
+    dataDir({ ZCODE_PLUGIN_DATA: '/tmp/z', CLAUDE_PLUGIN_DATA: '/tmp/c' }),
+    resolve('/tmp/z'),
+    'ZCODE wins over CLAUDE',
+  )
+})
+
+test('the no-env fallback matches the client convention (regression)', async () => {
+  // ZCode stores per-plugin data at ~/.zcode/cli/plugins/data/<name>@<marketplace>/.
+  // The fallback must agree, or a manual run reads and writes a DIFFERENT config
+  // than the running client — which silently ignores the user's settings.
+  const { dataDir } = await import('../hooks/lib/state.mjs')
+  assert.equal(
+    dataDir({}),
+    join(homedir(), '.zcode', 'cli', 'plugins', 'data', 'dsh-router@local-dsh-router'),
+  )
+  assert.ok(
+    !dataDir({}).includes(join('.zcode', 'plugin-data')),
+    'must not use the ~/.zcode/plugin-data convention, which the client does not read for this plugin',
+  )
+})
+
+test('the documented config path is the one the hooks actually read (regression)', async () => {
+  // Guards the user-facing failure where a documented path is not the path the
+  // code uses, so editing the documented file has no effect.
+  const { readdirSync } = await import('node:fs')
+  const docFiles = ['README.md', 'skills/router-mode/SKILL.md', 'commands/router-status.md']
+  for (const rel of docFiles) {
+    const text = readFileSync(join(ROOT, rel), 'utf8')
+    if (!text.includes('config.json')) continue
+    assert.ok(
+      text.includes('cli/plugins/data/') || text.includes('ZCODE_PLUGIN_DATA'),
+      `${rel} documents config.json but not the plugin data directory the hooks read from`,
+    )
+    assert.ok(
+      !/\$?\{?HOME\}?\/\.zcode\/plugin-data\/dsh-router/.test(text) && !text.includes('~/.zcode/plugin-data/dsh-router'),
+      `${rel} still points at the wrong data directory`,
+    )
+  }
 })
 
 test('the plugin never writes outside its data directory', async () => {
